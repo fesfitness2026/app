@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA 2026 - Оноо Таалт</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1a5c2e;--green2:#1e6e38;--gpale:#edf7f1;
+  --txt:#111;--txt2:#555;--txt3:#999;
+  --bg:#fff;--bg2:#f6f6f4;--bdr:rgba(0,0,0,0.1);
+  --r:10px;--rl:14px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#e8ede9;min-height:100vh}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+/* Header */
+.hdr{background:linear-gradient(135deg,#1a5c2e,#2e8b57);color:#fff;padding:14px 16px 12px;text-align:center}
+.hdr h1{font-size:16px;font-weight:700;letter-spacing:.2px}
+.hdr p{font-size:11px;color:rgba(255,255,255,.7);margin-top:3px}
+/* User bar */
+.ubar{display:none;align-items:center;justify-content:space-between;padding:7px 14px;background:#f0f7f2;border-bottom:.5px solid var(--bdr);font-size:12px}
+.ubar-l{color:var(--txt2)}
+.ubar-r{display:flex;align-items:center;gap:10px}
+.ubar-pts{font-weight:700;color:var(--green)}
+.btn-out{font-size:11px;color:var(--txt3);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
+.btn-out:hover{background:var(--bdr)}
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid var(--bdr);background:var(--bg)}
+.tab{flex:1;padding:11px 4px 10px;font-size:12px;background:none;border:none;cursor:pointer;color:var(--txt3);border-bottom:2.5px solid transparent;transition:all .15s;font-weight:500}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:700}
+/* Section */
+.sec{padding:12px 12px 24px;flex:1;overflow-y:auto}
+.stitle{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+/* Cards */
+.card{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);padding:12px 14px;margin-bottom:10px;transition:border-color .15s}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:var(--green);box-shadow:0 2px 8px rgba(26,92,46,.08)}
+.card.done{background:#fafafa}
+.card.predicted{border-color:var(--green);background:var(--gpale)}
+/* Match card */
+.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.mgroup{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.mtime{font-size:10px;color:var(--txt2)}
+.mstatus{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.mstatus.live{background:#fee;color:#c00}
+.mstatus.done{background:#eee;color:#888}
+.mstatus.soon{background:#e8f5e9;color:var(--green)}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.team{text-align:center}
+.flag{font-size:28px;display:block;margin-bottom:3px;line-height:1}
+.tname{font-size:12px;font-weight:600;color:var(--txt)}
+.vs{font-size:11px;color:var(--txt3);text-align:center}
+.score-disp{text-align:center;font-size:28px;font-weight:800;color:var(--txt);margin:8px 0 4px;letter-spacing:2px}
+.score-disp.final{color:var(--green)}
+.pred-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 10px;border-radius:20px;background:#d4edda;color:var(--green);font-weight:600;margin-top:5px}
+.tap-hint{font-size:11px;color:var(--txt3);text-align:center;margin-top:8px}
+.venue{font-size:10px;color:var(--txt3);margin-top:7px;text-align:center}
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 20px 36px;width:100%;max-width:430px;animation:slideup .25s ease}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:700;color:var(--txt)}
+.modal-sub{font-size:11px;color:var(--txt3);margin-top:2px}
+.btn-close{font-size:20px;color:var(--txt3);background:none;border:none;cursor:pointer;padding:0 4px;line-height:1}
+.modal-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:20px}
+.score-row{display:grid;grid-template-columns:1fr 32px 1fr;gap:10px;align-items:center;margin-bottom:16px}
+.sinput{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sinput label{font-size:11px;color:var(--txt3);font-weight:600}
+.sinput input{width:70px;height:52px;text-align:center;font-size:26px;font-weight:700;border:1.5px solid var(--bdr);border-radius:var(--r);background:var(--bg2);color:var(--txt);-moz-appearance:textfield}
+.sinput input::-webkit-outer-spin-button,.sinput input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sinput input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(26,92,46,.12)}
+.ssep{font-size:22px;color:var(--txt3);text-align:center;font-weight:300}
+.btn-save{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;margin-top:4px}
+.btn-save:hover{background:var(--green2)}
+.pts-guide{display:flex;gap:6px;justify-content:center;margin-bottom:4px}
+.pts-pill{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg2);color:var(--txt2);border:.5px solid var(--bdr)}
+/* Login */
+.lbox{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);padding:20px}
+.lbox h2{font-size:17px;font-weight:700;margin-bottom:4px}
+.lbox p{font-size:13px;color:var(--txt2);margin-bottom:18px;line-height:1.5}
+.fld{margin-bottom:14px}
+.fld label{font-size:12px;color:var(--txt2);display:block;margin-bottom:5px;font-weight:600}
+.fld input{width:100%;padding:11px 13px;border:1px solid var(--bdr);border-radius:var(--r);font-size:15px;background:var(--bg2);color:var(--txt)}
+.fld input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(26,92,46,.12)}
+.btn-login{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer}
+.btn-login:hover{background:var(--green2)}
+/* Leaderboard */
+.lbi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--bdr)}
+.lbi:last-child{border-bottom:none}
+.rnk{font-size:17px;min-width:28px;text-align:center}
+.lbi-info{flex:1}
+.lbi-name{font-size:14px;font-weight:700;color:var(--txt)}
+.lbi-sub{font-size:12px;color:var(--txt3);margin-top:1px}
+.lbi-sc{font-size:24px;font-weight:800;color:var(--green)}
+.lbi-lbl{font-size:10px;color:var(--txt3);text-align:right}
+/* Toast */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a3a26;color:#fff;padding:10px 22px;border-radius:24px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;z-index:999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:40px 16px;color:var(--txt3);font-size:14px}
+.day-hdr{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.6px;padding:8px 2px 6px;border-bottom:.5px solid var(--bdr);margin-bottom:8px;margin-top:4px}
+.day-hdr:first-child{margin-top:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>⚽ FIFA Дэлхийн Аварга 2026</h1>
+    <p>Оноо таалтын тэмцээн · Монголын цагаар (UTC+8)</p>
+  </div>
+  <div id="ubar" class="ubar">
+    <span class="ubar-l" id="ub-info"></span>
+    <div class="ubar-r"><span class="ubar-pts" id="ub-pts">0 оноо</span><button class="btn-out" onclick="logout()">Гарах</button></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="sw('matches')">📅 Хуваарь</button>
+    <button class="tab" onclick="sw('predict')">🎯 Таалт</button>
+    <button class="tab" onclick="sw('board')">🏆 Жагсаалт</button>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal -->
+  <div id="overlay" class="overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-hdr">
+        <div><div class="modal-title" id="m-title"></div><div class="modal-sub" id="m-sub"></div></div>
+        <button class="btn-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-teams" id="m-teams"></div>
+      <div class="pts-guide">
+        <span class="pts-pill">🎯 Яг таасан = 3 оноо</span>
+        <span class="pts-pill">✓ Ялагч таасан = 1 оноо</span>
+      </div>
+      <div class="score-row">
+        <div class="sinput"><label id="m-hlabel"></label><input type="number" id="m-h" min="0" max="20" placeholder="0" inputmode="numeric"></div>
+        <div class="ssep">:</div>
+        <div class="sinput"><label id="m-alabel"></label><input type="number" id="m-a" min="0" max="20" placeholder="0" inputmode="numeric"></div>
+      </div>
+      <div id="m-resnote" style="display:none;font-size:12px;color:var(--txt2);text-align:center;margin-bottom:6px;padding:6px 10px;background:#f0f7f2;border-radius:8px"></div>
+      <button id="m-savebtn" class="btn-save" onclick="saveFromModal()">Таалт хадгалах</button>
+    </div>
+  </div>
+
+  <div id="tab-matches" class="sec"></div>
+  <div id="tab-predict" class="sec" style="display:none"></div>
+  <div id="tab-board" class="sec" style="display:none"></div>
+</div>
+<script>
+// Real FIFA World Cup 2026 matches (ET times converted to UTC, then +8 for UB)
+// ET = UTC-4 (EDT). UTC = ET + 4h
+const MATCHES = [
+  // June 11
+  {id:1,day:"2026-06-11",group:"A",hF:"🇲🇽",h:"Мексик",aF:"🇿🇦",a:"Өмнөд Африк",utc:"2026-06-11T19:00:00Z",venue:"Estadio Azteca, Мехик хот",result:{h:2,a:0}},
+  {id:2,day:"2026-06-11",group:"A",hF:"🇰🇷",h:"Өмнөд Солонгос",aF:"🇨🇿",a:"Чех",utc:"2026-06-12T01:00:00Z",venue:"Estadio Akron, Сапопан",result:{h:2,a:1}},
+  // June 12
+  {id:3,day:"2026-06-12",group:"B",hF:"🇨🇦",h:"Канад",aF:"🇧🇦",a:"Босни-Герцеговин",utc:"2026-06-12T19:00:00Z",venue:"BMO Field, Торонто",result:{h:1,a:1}},
+  {id:4,day:"2026-06-12",group:"D",hF:"🇺🇸",h:"АНУ",aF:"🇵🇾",a:"Парагвай",utc:"2026-06-13T01:00:00Z",venue:"SoFi Stadium, Инглвүүд",result:{h:4,a:1}},
+  // June 13
+  {id:5,day:"2026-06-13",group:"B",hF:"🇶🇦",h:"Катар",aF:"🇨🇭",a:"Швейцари",utc:"2026-06-13T19:00:00Z",venue:"Levi's Stadium, Санта-Клара",result:null},
+  {id:6,day:"2026-06-13",group:"C",hF:"🇧🇷",h:"Бразил",aF:"🇲🇦",a:"Марокко",utc:"2026-06-13T22:00:00Z",venue:"MetLife Stadium, Нью-Жерси",result:null},
+  {id:7,day:"2026-06-13",group:"C",hF:"🇭🇹",h:"Гаити",aF:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",a:"Шотланд",utc:"2026-06-14T01:00:00Z",venue:"Gillette Stadium, Фоксборо",result:null},
+  // June 14 (today!)
+  {id:8,day:"2026-06-14",group:"D",hF:"🇦🇺",h:"Австрали",aF:"🇹🇷",a:"Турк",utc:"2026-06-14T04:00:00Z",venue:"BC Place, Ванкувер",result:null},
+  {id:9,day:"2026-06-14",group:"E",hF:"🇩🇪",h:"Герман",aF:"🇨🇼",a:"Күрасао",utc:"2026-06-14T17:00:00Z",venue:"NRG Stadium, Хьюстон",result:null},
+  {id:10,day:"2026-06-14",group:"F",hF:"🇳🇱",h:"Нидерланд",aF:"🇯🇵",a:"Япон",utc:"2026-06-14T20:00:00Z",venue:"AT&T Stadium, Арлингтон",result:null},
+  {id:11,day:"2026-06-14",group:"E",hF:"🇨🇮",h:"Эрэг нурууны Дагуур",aF:"🇪🇨",a:"Эквадор",utc:"2026-06-14T23:00:00Z",venue:"Lincoln Financial, Филадельфи",result:null},
+  // June 15
+  {id:12,day:"2026-06-15",group:"F",hF:"🇸🇪",h:"Швед",aF:"🇹🇳",a:"Тунис",utc:"2026-06-15T02:00:00Z",venue:"Estadio BBVA, Монтеррей",result:null},
+  {id:13,day:"2026-06-15",group:"H",hF:"🇪🇸",h:"Испани",aF:"🇨🇻",a:"Кабо-Верде",utc:"2026-06-15T16:00:00Z",venue:"Mercedes-Benz Stadium, Атланта",result:null},
+  {id:14,day:"2026-06-15",group:"G",hF:"🇧🇪",h:"Бельги",aF:"🇪🇬",a:"Египет",utc:"2026-06-15T19:00:00Z",venue:"Lumen Field, Сиэтл",result:null},
+  {id:15,day:"2026-06-15",group:"H",hF:"🇸🇦",h:"Саудын Арав",aF:"🇺🇾",a:"Уругвай",utc:"2026-06-15T22:00:00Z",venue:"Hard Rock Stadium, Майами",result:null},
+  // June 16
+  {id:16,day:"2026-06-16",group:"G",hF:"🇮🇷",h:"Иран",aF:"🇳🇿",a:"Шинэ Зеланд",utc:"2026-06-16T01:00:00Z",venue:"SoFi Stadium, Инглвүүд",result:null},
+  {id:17,day:"2026-06-16",group:"I",hF:"🇫🇷",h:"Франц",aF:"🇸🇳",a:"Сенегал",utc:"2026-06-16T19:00:00Z",venue:"MetLife Stadium, Нью-Жерси",result:null},
+  {id:18,day:"2026-06-16",group:"I",hF:"🇮🇶",h:"Ирак",aF:"🇳🇴",a:"Норвег",utc:"2026-06-16T22:00:00Z",venue:"Gillette Stadium, Фоксборо",result:null},
+  {id:19,day:"2026-06-17",group:"J",hF:"🇦🇷",h:"Аргентин",aF:"🇩🇿",a:"Алжир",utc:"2026-06-17T01:00:00Z",venue:"Arrowhead Stadium, Канзас",result:null},
+  // June 17
+  {id:20,day:"2026-06-17",group:"J",hF:"🇦🇹",h:"Австри",aF:"🇯🇴",a:"Иордан",utc:"2026-06-17T04:00:00Z",venue:"Levi's Stadium, Санта-Клара",result:null},
+  {id:21,day:"2026-06-17",group:"K",hF:"🇵🇹",h:"Португал",aF:"🇨🇩",a:"Конго",utc:"2026-06-17T17:00:00Z",venue:"NRG Stadium, Хьюстон",result:null},
+  {id:22,day:"2026-06-17",group:"L",hF:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",h:"Англи",aF:"🇭🇷",a:"Хорват",utc:"2026-06-17T20:00:00Z",venue:"AT&T Stadium, Арлингтон",result:null},
+  {id:23,day:"2026-06-17",group:"L",hF:"🇬🇭",h:"Гана",aF:"🇵🇦",a:"Панам",utc:"2026-06-17T23:00:00Z",venue:"BMO Field, Торонто",result:null},
+  // June 18
+  {id:24,day:"2026-06-18",group:"K",hF:"🇺🇿",h:"Узбекистан",aF:"🇨🇴",a:"Колумб",utc:"2026-06-18T02:00:00Z",venue:"Estadio Azteca, Мехик",result:null},
+  {id:25,day:"2026-06-18",group:"A",hF:"🇨🇿",h:"Чех",aF:"🇿🇦",a:"Өмнөд Африк",utc:"2026-06-18T16:00:00Z",venue:"Mercedes-Benz Stadium, Атланта",result:null},
+  {id:26,day:"2026-06-18",group:"B",hF:"🇨🇭",h:"Швейцари",aF:"🇧🇦",a:"Босни-Герцеговин",utc:"2026-06-18T19:00:00Z",venue:"SoFi Stadium, Инглвүүд",result:null},
+  {id:27,day:"2026-06-18",group:"B",hF:"🇨🇦",h:"Канад",aF:"🇶🇦",a:"Катар",utc:"2026-06-18T22:00:00Z",venue:"BC Place, Ванкувер",result:null},
+  // June 19
+  {id:28,day:"2026-06-19",group:"A",hF:"🇲🇽",h:"Мексик",aF:"🇰🇷",a:"Өмнөд Солонгос",utc:"2026-06-19T01:00:00Z",venue:"Estadio Akron, Сапопан",result:null},
+  {id:29,day:"2026-06-19",group:"D",hF:"🇺🇸",h:"АНУ",aF:"🇦🇺",a:"Австрали",utc:"2026-06-19T19:00:00Z",venue:"Lumen Field, Сиэтл",result:null},
+  {id:30,day:"2026-06-19",group:"C",hF:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",h:"Шотланд",aF:"🇲🇦",a:"Марокко",utc:"2026-06-19T22:00:00Z",venue:"Gillette Stadium, Фоксборо",result:null},
+];
+
+const UB=8;
+function ubTime(utc){
+  const d=new Date(utc);
+  const u=new Date(d.getTime()+UB*3600000);
+  const days=["Ням","Да","Мя","Лха","Пү","Ба","Бя"];
+  const mo=u.getUTCMonth()+1;
+  return `${days[u.getUTCDay()]}, ${mo}-р сарын ${u.getUTCDate()}, ${String(u.getUTCHours()).padStart(2,'0')}:${String(u.getUTCMinutes()).padStart(2,'0')}`;
+}
+function ubDay(utc){
+  const d=new Date(utc);
+  const u=new Date(d.getTime()+UB*3600000);
+  const days=["Ням","Да","Мя","Лха","Пү","Ба","Бя"];
+  const mo=u.getUTCMonth()+1;
+  return `${days[u.getUTCDay()]} · ${mo}-р сарын ${u.getUTCDate()}`;
+}
+
+function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let S={user:ls('wc26_user'),users:ls('wc26_users')||{},preds:ls('wc26_preds')||{}};
+function save(){ss('wc26_user',S.user);ss('wc26_users',S.users);ss('wc26_preds',S.preds)}
+
+function calcPts(phone){
+  let sc=0;const p=S.preds[phone]||{};
+  Object.entries(p).forEach(([mid,pr])=>{
+    const m=MATCHES.find(x=>x.id==mid);if(!m||!m.result)return;
+    const r=m.result;
+    if(pr.h===r.h&&pr.a===r.a){sc+=3;return}
+    const pw=pr.h>pr.a?'h':pr.h<pr.a?'a':'d';
+    const rw=r.h>r.a?'h':r.h<r.a?'a':'d';
+    if(pw===rw)sc+=1;
+  });
+  return sc;
+}
+function predCount(phone){return Object.keys(S.preds[phone]||{}).length}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function sw(tab){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['matches','predict','board'][i]===tab));
+  ['matches','predict','board'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===tab?'':'none'});
+  if(tab==='matches')rMatches();
+  else if(tab==='predict')rPredict();
+  else rBoard();
+}
+
+// Group matches by UB day
+function groupByDay(matches){
+  const days={};const order=[];
+  matches.forEach(m=>{
+    const dk=ubDay(m.utc);
+    if(!days[dk]){days[dk]=[];order.push(dk)}
+    days[dk].push(m);
+  });
+  return{days,order};
+}
+
+function matchCardHTML(m, clickable){
+  const pr=S.user&&S.preds[S.user]&&S.preds[S.user][m.id];
+  const res=m.result;
+  const now=Date.now();
+  const start=new Date(m.utc).getTime();
+  const isUpcoming=start>now+90*60000;
+  const statusHtml=res
+    ?`<span class="mstatus done">Дууссан</span>`
+    :isUpcoming?`<span class="mstatus soon">${ubTime(m.utc).split(', ').slice(-1)[0]}</span>`
+    :`<span class="mstatus live">⚡ Яг одоо</span>`;
+
+  let body='';
+  if(res){
+    body=`<div class="score-disp final">${res.h} : ${res.a}</div>`;
+  }
+  if(pr){
+    let badge='';
+    if(res){
+      if(pr.h===res.h&&pr.a===res.a) badge='<span class="pred-badge">🎯 Яг таасан! +3</span>';
+      else{
+        const pw=pr.h>pr.a?'h':pr.h<pr.a?'a':'d';
+        const rw=res.h>res.a?'h':res.h<res.a?'a':'d';
+        badge=pw===rw?'<span class="pred-badge">✓ Ялагч таасан +1</span>':'<span class="pred-badge" style="background:#ffeeba;color:#856404">✗ Таасангүй</span>';
+      }
+    } else {
+      badge=`<span class="pred-badge">✎ Таалт: ${pr.h}–${pr.a}</span>`;
+    }
+    body+=`<div style="text-align:center">${badge}</div>`;
+  }
+  const hint=clickable?`<div class="tap-hint">👆 Дарж оноо тааж хадгална уу</div>`:'';
+
+  return `<div class="card ${clickable?'clickable':''} ${res?'done':''} ${pr?'predicted':''}" ${clickable?`onclick="openModal(${m.id})"`:''}> 
+    <div class="mhdr">
+      <span class="mgroup">Бүлэг ${m.group}</span>
+      ${statusHtml}
+    </div>
+    <div class="teams">
+      <div class="team"><span class="flag">${m.hF}</span><span class="tname">${m.h}</span></div>
+      <span class="vs">VS</span>
+      <div class="team"><span class="flag">${m.aF}</span><span class="tname">${m.a}</span></div>
+    </div>
+    ${body}
+    ${hint}
+    <div class="venue">📍 ${m.venue}</div>
+  </div>`;
+}
+
+function rMatches(){
+  const el=document.getElementById('tab-matches');
+  const{days,order}=groupByDay(MATCHES);
+  let h='';
+  order.forEach(dk=>{
+    h+=`<div class="day-hdr">${dk}</div>`;
+    days[dk].forEach(m=>h+=matchCardHTML(m,false));
+  });
+  el.innerHTML=h;
+}
+
+function rPredict(){
+  const el=document.getElementById('tab-predict');
+  if(!S.user){el.innerHTML=loginHTML();return}
+  const{days,order}=groupByDay(MATCHES);
+  let h='<div class="stitle">Тоглолт дээр дарж оноо тааж хадгалаарай</div>';
+  order.forEach(dk=>{
+    h+=`<div class="day-hdr">${dk}</div>`;
+    days[dk].forEach(m=>h+=matchCardHTML(m,true));
+  });
+  el.innerHTML=h;
+}
+
+function rBoard(){
+  const el=document.getElementById('tab-board');
+  const entries=Object.keys(S.users).map(ph=>({
+    ph,name:S.users[ph].name,score:calcPts(ph),cnt:predCount(ph)
+  })).sort((a,b)=>b.score-a.score||b.cnt-a.cnt);
+  if(!entries.length){el.innerHTML='<div class="empty">🏆<br><br>Одоогоор бүртгэлтэй хэрэглэгч байхгүй байна</div>';return}
+  const medals=['🥇','🥈','🥉'];
+  let h='<div class="stitle">Нийт оноогоор жагсаалт</div><div class="card">';
+  entries.forEach((e,i)=>{
+    const masked=e.ph.replace(/(\d{4})\d+(\d{2})/,'$1****$2');
+    h+=`<div class="lbi">
+      <span class="rnk">${medals[i]||i+1}</span>
+      <div class="lbi-info"><div class="lbi-name">${e.name}</div><div class="lbi-sub">${masked} · ${e.cnt} таалт</div></div>
+      <div><div class="lbi-sc">${e.score}</div><div class="lbi-lbl">оноо</div></div>
+    </div>`;
+  });
+  h+='</div>';el.innerHTML=h;
+}
+
+// Modal
+let curMid=null;
+function openModal(mid){
+  if(!S.user){sw('predict');return}
+  const m=MATCHES.find(x=>x.id===mid);
+  if(!m)return;
+  curMid=mid;
+  const pr=(S.preds[S.user]||{})[mid];
+  const res=m.result;
+  document.getElementById('m-title').textContent=`${m.hF} ${m.h}  vs  ${m.aF} ${m.a}`;
+  document.getElementById('m-sub').textContent=`Бүлэг ${m.group} · ${ubTime(m.utc)}`;
+  document.getElementById('m-teams').innerHTML=`
+    <div class="team"><span class="flag" style="font-size:32px">${m.hF}</span><span class="tname">${m.h}</span></div>
+    <span class="vs" style="font-size:16px">${res?`<b style="font-size:22px;color:var(--green)">${res.h}:${res.a}</b>`:'VS'}</span>
+    <div class="team"><span class="flag" style="font-size:32px">${m.aF}</span><span class="tname">${m.a}</span></div>`;
+  document.getElementById('m-hlabel').textContent=m.h;
+  document.getElementById('m-alabel').textContent=m.a;
+  // Show result note if finished
+  const saveBtn=document.getElementById('m-savebtn');
+  const resNote=document.getElementById('m-resnote');
+  if(res){
+    if(resNote) resNote.style.display='block';
+    if(resNote) resNote.textContent=`Үр дүн: ${m.h} ${res.h} – ${res.a} ${m.a}`;
+    if(saveBtn) saveBtn.textContent='Таалт хадгалах (хожимдсон)';
+  } else {
+    if(resNote) resNote.style.display='none';
+    if(saveBtn) saveBtn.textContent='Таалт хадгалах';
+  }
+  document.getElementById('m-h').value=pr!==undefined?pr.h:'';
+  document.getElementById('m-a').value=pr!==undefined?pr.a:'';
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('m-h').focus(),300);
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('overlay'))
+    document.getElementById('overlay').classList.remove('open');
+}
+function saveFromModal(){
+  const hv=parseInt(document.getElementById('m-h').value);
+  const av=parseInt(document.getElementById('m-a').value);
+  if(isNaN(hv)||isNaN(av)||hv<0||av<0){toast('Оноог зөв оруулна уу');return}
+  if(!S.preds[S.user])S.preds[S.user]={};
+  S.preds[S.user][curMid]={h:hv,a:av};
+  save();document.getElementById('overlay').classList.remove('open');
+  toast('✓ Таалт хадгалагдлаа!');
+  updateBar();
+  const t=document.querySelector('.tab.active').textContent.trim();
+  if(t.includes('Таалт'))rPredict(); else rMatches();
+}
+
+function loginHTML(){
+  return`<div class="lbox">
+    <h2>🎮 Таалтад оролцох</h2>
+    <p>Гар утасны дугаараар бүртгүүлж тоглолтуудын оноог тааж оролцоорой</p>
+    <div class="fld"><label>Гар утасны дугаар</label><input type="tel" id="ip" placeholder="99001234" maxlength="8" inputmode="numeric"></div>
+    <div class="fld"><label>Нэр / Хоч</label><input type="text" id="in" placeholder="Таны нэр" maxlength="20"></div>
+    <button class="btn-login" onclick="doLogin()">Нэвтрэх / Бүртгүүлэх</button>
+  </div>`;
+}
+function doLogin(){
+  const ph=document.getElementById('ip')?.value.trim();
+  const nm=document.getElementById('in')?.value.trim();
+  if(!ph||ph.length<6){toast('Дугаараа зөв оруулна уу');return}
+  if(!nm){toast('Нэрээ оруулна уу');return}
+  if(!S.users[ph])S.users[ph]={name:nm};
+  S.user=ph;save();toast('Тавтай морил, '+S.users[ph].name+'! 🎉');
+  updateBar();rPredict();
+}
+function logout(){S.user=null;save();document.getElementById('ubar').style.display='none';rPredict();toast('Гарлаа')}
+
+function updateBar(){
+  if(!S.user)return;
+  document.getElementById('ubar').style.display='flex';
+  document.getElementById('ub-info').textContent=(S.users[S.user]?.name||'')+' · '+S.user;
+  document.getElementById('ub-pts').textContent=calcPts(S.user)+' оноо';
+}
+
+if(S.user)updateBar();
+rMatches();
+</script>
+</body>
+</html>
